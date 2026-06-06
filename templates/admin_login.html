@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin login · name, email, password</title>
+    <!-- simple & clean, exactly three fields + button -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f2f5fa;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* minimal card – only what's needed */
+        .admin-card {
+            max-width: 420px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -10px rgba(0, 10, 30, 0.15);
+            padding: 2.2rem 2rem 2.5rem;
+            border: 1px solid #e6ecf4;
+        }
+
+        /* header: just "Admin" (simple) */
+        .admin-header {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-header h1 {
+            font-size: 1.9rem;
+            font-weight: 530;
+            letter-spacing: -0.02em;
+            color: #0c1b33;
+        }
+        .admin-header .badge {
+            background: #eef3fe;
+            color: #1f3a7a;
+            border-radius: 40px;
+            padding: 0.2rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* form group – each field */
+        .field {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1f2b48;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .input-wrapper {
+            background: #f8fafd;
+            border: 1px solid #dee4ee;
+            border-radius: 26px;
+            padding: 0.1rem 1rem 0.1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            transition: 0.15s;
+        }
+        .input-wrapper:focus-within {
+            border-color: #0e1f3f;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(14, 31, 63, 0.08);
+        }
+
+        .input-wrapper span {
+            color: #536b99;
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            padding: 0.9rem 0.5rem 0.9rem 0;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            color: #121f3f;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #a2b6d6;
+            font-weight: 400;
+        }
+
+        /* simple login button – only focus */
+        .login-btn {
+            background: #0e1f3f;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 1rem 1.8rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.15s, transform 0.1s;
+            box-shadow: 0 8px 16px -10px #0e1f3f;
+            border: 1px solid #233155;
+            letter-spacing: 0.2px;
+        }
+
+        .login-btn:hover {
+            background: #1b2d55;
+        }
+
+        .login-btn:active {
+            background: #070f22;
+            transform: scale(0.98);
+        }
+
+        /* tiny footer note – optional, but keeps the 'ChatGPT can make mistakes' vibe if you want, 
+           but minimal. I'll keep a very light disclaimer to match the original request's tone */
+        .footer-info {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #7e90b2;
+            text-align: center;
+            border-top: 1px solid #e9eef6;
+            padding-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 1rem;
+            justify-content: center;
+        }
+
+        .footer-info a {
+            color: #1f3a7a;
+            text-decoration: underline dotted;
+        }
+
+        /* optional small extra – just to echo "Lav Mane" from earlier, but not intrusive */
+        .demo-hint {
+            font-size: 0.7rem;
+            color: #9dafcf;
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-card">
+        <!-- header: admin login (simple) -->
+        <div class="admin-header">
+            <h1>Admin</h1>
+            <div class="badge">login</div>
+        </div>
+
+        <!-- only three fields: name, email id, password + login button -->
+        
+            <!-- 1. NAME field -->
+            <div class="field">
+                <label for="name">Name</label>
+                <div class="input-wrapper">
+                    <span>👤</span>
+                    <input type="text" id="name" name="name" placeholder="Lav Mane" autocomplete="name" required>
+                </div>
+            </div>
+
+            <!-- 2. EMAIL ID field -->
+            <div class="field">
+                <label for="email">Email ID</label>
+                <div class="input-wrapper">
+                    <span>📧</span>
+                    <input type="email" id="email" name="email" placeholder="admin@example.com" autocomplete="email" required>
+                </div>
+            </div>
+
+            <!-- 3. PASSWORD field -->
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <span>🔐</span>
+                    <input type="password" id="password" name="password" placeholder="··········" autocomplete="current-password" required>
+                </div>
+            </div>
+
+            <!-- only login button – no extra links, no extra fields -->
+           <button type="button" class="login-btn" onclick="login()">Login</button>
+        </form>
+
+        <!-- small footer line (can be omitted, but it echoes the "ChatGPT can make mistakes" in a minimal way) -->
+        <div class="footer-info">
+            <span>🔒 secure admin area</span>
+        </div>
+
+        <!-- invisible hint: exactly three fields (name, email, password) + login button -->
+        <div class="demo-hint">name · email · password</div>
+    </div>
+    <script>
+function login(){
+    fetch("/admin-login",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({
+         name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+        })
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        if(data.status==="success"){
+            window.location.href="/receiver";
+        }else{
+            showPopup("Invalid Credentials");;
+        }
+    });
+}
+function showPopup(message) {
+    const popup = document.createElement("div");
+    popup.style.position = "fixed";
+    popup.style.top = "20px";
+    popup.style.left = "50%";
+    popup.style.transform = "translateX(-50%)";
+    popup.style.background = "#e74c3c";
+    popup.style.color = "white";
+    popup.style.padding = "12px 20px";
+    popup.style.borderRadius = "10px";
+    popup.style.boxShadow = "0 10px 20px rgba(0,0,0,0.3)";
+    popup.style.fontWeight = "bold";
+    popup.style.zIndex = "9999";
+
+    popup.innerText = message;
+
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 3000);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Alert System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #e74c3c;
+            --secondary: #3498db;
+            --accent: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --success: #2ecc71;
+            --warning: #e67e22;
+            --danger: #c0392b;
+            --police: #3498db;
+            --fire: #e74c3c;
+            --hospital: #2ecc71;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Login & Registration Page Styles */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .auth-logo {
+            margin-bottom: 30px;
+        }
+
+        .auth-logo i {
+            font-size: 4rem;
+            color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color:transparent;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .auth-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .form-group input {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .auth-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--danger));
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .remember-me input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .auth-switch {
+            margin-top: 20px;
+            font-size: 1rem;
+        }
+
+        .auth-switch a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        /* Password strength indicator */
+        .password-strength {
+            height: 5px;
+            border-radius: 5px;
+            margin-top: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .strength-weak {
+            background: var(--danger);
+        }
+
+        .strength-medium {
+            background: var(--warning);
+        }
+
+        .strength-strong {
+            background: var(--success);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 576px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Main App Styles */
+        .app-container {
+            display: none;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .alert-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            color: var(--light);
+        }
+
+        .panel-title i {
+            color: var(--accent);
+        }
+
+        .location-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .location-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .location-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .location-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .location-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .location-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .location-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (min-width: 768px) {
+            .buttons-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .alert-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .alert-btn:hover::before {
+            left: 100%;
+        }
+
+        .alert-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .alert-btn:active {
+            transform: translateY(0);
+        }
+
+        .alert-btn i {
+            font-size: 1.5rem;
+        }
+
+        .all-departments {
+            background: linear-gradient(135deg, var(--primary), var(--danger));
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .police {
+            background: linear-gradient(135deg, var(--police), #2980b9);
+            color: white;
+        }
+
+        .fire {
+            background: linear-gradient(135deg, var(--fire), #c0392b);
+            color: white;
+        }
+
+        .hospital {
+            background: linear-gradient(135deg, var(--hospital), #27ae60);
+            color: white;
+        }
+
+        .status-message {
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .status-error {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .status-warning {
+            background: rgba(241, 196, 15, 0.2);
+            color: #f1c40f;
+            border: 1px solid rgba(241, 196, 15, 0.3);
+        }
+
+        .department-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .department-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .department-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .department-item:hover {
+            transform: translateX(5px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .department-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .department-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .police-icon {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--police);
+        }
+
+        .fire-icon {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--fire);
+        }
+
+        .hospital-icon {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--hospital);
+        }
+
+        .department-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .department-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .department-address {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .department-distance {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .distance-value {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .distance-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            width: 100%;
+        }
+
+        .pulse {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 rgba(46, 204, 113, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .map-container {
+            height: 200px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin-top: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .live-map {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .map-status {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(26, 42, 58, 0.85);
+            color: var(--light);
+            font-size: 0.9rem;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .map-status i {
+            color: var(--success);
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .leaflet-container {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+        }
+
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
+            background: #1f2f3f;
+            color: var(--light);
+        }
+
+        .map-marker {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .map-marker.user {
+            background: var(--accent);
+        }
+
+        .map-marker.police {
+            background: var(--police);
+        }
+
+        .map-marker.fire {
+            background: var(--fire);
+        }
+
+        .map-marker.hospital {
+            background: var(--hospital);
+        }
+
+        .emergency-notice {
+            background: rgba(231, 76, 60, 0.2);
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--light);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(231, 76, 60, 0.4);
+        }
+
+.modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top, rgba(231, 76, 60, 0.16), transparent 35%),
+    rgba(7, 15, 24, 0.72);
+  backdrop-filter: blur(14px);
+  justify-content:center;
+  align-items:center;
+  z-index: 9999;
+}
+
+.modal-box{
+  width: min(420px, 100%);
+  padding: 28px;
+  border-radius: 24px;
+  color: var(--light);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(18px);
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-box::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.18), transparent 38%, rgba(243, 156, 18, 0.12));
+  pointer-events: none;
+}
+
+.modal-box > *{
+  position: relative;
+  z-index: 1;
+}
+
+.modal-box h3{
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.modal-box label{
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgba(236, 240, 241, 0.86);
+}
+
+.modal-box select,
+.modal-box textarea{
+  width:100%;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(13, 24, 36, 0.48);
+  color: var(--light);
+  font-size: 0.98rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.modal-box select:focus,
+.modal-box textarea:focus{
+  outline: none;
+  border-color: rgba(243, 156, 18, 0.8);
+  box-shadow: 0 0 0 4px rgba(243, 156, 18, 0.16);
+  background: rgba(13, 24, 36, 0.68);
+}
+
+.modal-box textarea{
+  min-height: 110px;
+  resize: vertical;
+}
+
+.modal-actions{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.modal-action-btn{
+  border: none;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.modal-action-btn:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.24);
+  filter: brightness(1.04);
+}
+
+.modal-action-btn:active{
+  transform: translateY(0);
+}
+
+.modal-action-btn.primary{
+  background: linear-gradient(135deg, var(--primary), var(--danger));
+  color: #fff;
+}
+
+.modal-action-btn.secondary{
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--light);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.popup-stack{
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.app-popup{
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 16px;
+  border-radius: 22px;
+  color: #fff7f5;
+  background:
+    linear-gradient(145deg, rgba(122, 24, 24, 0.96), rgba(186, 42, 42, 0.94)),
+    rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(67, 10, 10, 0.4);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+  pointer-events: auto;
+  animation: popupSlideIn 0.35s ease, popupFadeOut 0.3s ease 4.7s forwards;
+}
+
+.app-popup::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent 55%);
+  pointer-events: none;
+}
+
+.app-popup__icon{
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 1.2rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.app-popup__content{
+  position: relative;
+  z-index: 1;
+}
+
+.app-popup__label{
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(255, 236, 231, 0.76);
+}
+
+.app-popup__message{
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.app-popup__close{
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.app-popup__close:hover{
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.04);
+}
+
+@keyframes popupSlideIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes popupFadeOut {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); }
+}
+
+@media (max-width: 576px) {
+  .popup-stack{
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+  }
+
+  .app-popup{
+    width: 100%;
+    grid-template-columns: 44px 1fr auto;
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .app-popup__icon{
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  .modal{
+    padding: 16px;
+  }
+
+  .modal-box{
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+
+  .modal-actions{
+    grid-template-columns: 1fr;
+  }
+}
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+   <!-- <div class="auth-container" id="loginPage">
+        <div class="auth-logo">
+            <i class="fas fa-bell"></i>
+            <h1 class="auth-title">Emergency Alert System</h1>
+            <p class="auth-subtitle">Secure access to emergency services</p>
+        </div>
+        
+        <form class="auth-form" id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+            
+            <div class="remember-me">
+                <input type="checkbox" id="rememberMe">
+                <label for="rememberMe">Remember me</label>
+            </div>
+            
+            <button type="submit" class="auth-btn">Access Emergency System</button>
+        </form>
+        
+        <div class="auth-switch">
+            Don't have an account? <a id="showRegister">Register here</a>
+        </div>
+        
+        <div class="emergency-notice" style="margin-top: 20px;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>For testing: Use any username and password</span>
+        </div>
+    </div>
+
+     Registration Page 
+    <div class="auth-container" id="registerPage" style="display: none;">
+        <div class="auth-logo">
+            <i class="fas fa-bell"></i>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Register for emergency alert system</p>
+        </div>
+        
+        <form class="auth-form" id="registerForm">
+            <div class="form-group">
+                <label for="regUsername">Username</label>
+                <input type="text" id="regUsername" placeholder="Choose a username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="regEmail">Email Address</label>
+                <input type="email" id="regEmail" placeholder="Enter your email" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="regPhone">Phone Number</label>
+                    <input type="tel" id="regPhone" placeholder="Enter phone number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regEmergencyContact">Emergency Contact</label>
+                    <input type="tel" id="regEmergencyContact" placeholder="Emergency contact number">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="regPassword">Password</label>
+                <input type="password" id="regPassword" placeholder="Create a password" required>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="regConfirmPassword">Confirm Password</label>
+                <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required>
+            </div>
+            
+            <div class="remember-me">
+                <input type="checkbox" id="agreeTerms" required>
+                <label for="agreeTerms">I agree to the <a href="#" style="color: var(--accent);">Terms of Service</a> and <a href="#" style="color: var(--accent);">Privacy Policy</a></label>
+            </div>
+            
+            <button type="submit" class="auth-btn">Create Account</button>
+        </form>
+        
+        <div class="auth-switch">
+            Already have an account? <a id="showLogin">Login here</a>
+        </div>
+    </div>-->
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <button class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+        
+        <div class="container">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-bell"></i>
+                    <div>
+                        <h1>Emergency Alert System</h1>
+                        <p class="subtitle">Send immediate alerts with your live location to emergency services</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <section class="alert-panel">
+                    <h2 class="panel-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Emergency Alert
+                    </h2>
+                    
+                    <div class="location-info">
+                        <div class="location-header">
+                            <h3><i class="fas fa-map-marker-alt"></i> Your Location</h3>
+                            <div class="pulse"></div>
+                        </div>
+                        <div class="location-details">
+                            <div class="location-item">
+                                <span class="location-label">Coordinates</span>
+                                <span class="location-value" id="coordinates">Acquiring...</span>
+                            </div>
+                            <div class="location-item">
+                                <span class="location-label">Address</span>
+                                <span class="location-value" id="address">Acquiring...</span>
+                            </div>
+                            <div class="location-item">
+                                <span class="location-label">Accuracy</span>
+                                <span class="location-value" id="accuracy">--</span>
+                            </div>
+                            <div class="location-item">
+                                <span class="location-label">Last Updated</span>
+                                <span class="location-value" id="lastUpdate">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="map-container">
+                        <div id="liveMap" class="live-map" aria-label="Live location map"></div>
+                        <div class="map-status">
+                            <i class="fas fa-location-crosshairs"></i>
+                            <p>Live location tracking active</p>
+                        </div>
+                        <div class="map-placeholder" id="mapPlaceholder">
+                            <i class="fas fa-map-marked-alt" style="font-size: 3rem;"></i>
+                            <p>Waiting for your live location...</p>
+                        </div>
+                    </div>
+
+                    <div class="buttons-container">
+                        <button class="alert-btn all-departments" id="allDepartmentsBtn">
+                            <i class="fas fa-broadcast-tower"></i>
+                            Alert All Departments
+                        </button>
+                        <button class="alert-btn police" id="policeBtn">
+                            <i class="fas fa-shield-alt"></i>
+                            Alert Police
+                        </button>
+                        <button class="alert-btn fire" id="fireBtn">
+                            <i class="fas fa-fire-extinguisher"></i>
+                            Alert Fire Department
+                        </button>
+                        <button class="alert-btn hospital" id="hospitalBtn">
+                            <i class="fas fa-ambulance"></i>
+                            Alert Hospital
+                        </button>
+                    </div>
+
+                    <div class="emergency-notice">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Only use in case of real emergencies. False alerts may result in penalties.</span>
+                    </div><br>
+                    <br>
+                    <p><b>Latest Alert Status:</b> 
+<span id="userStatus" style="color:orange;">PENDING</span>
+</p>
+
+                    <div class="status-message" id="statusMessage"></div>
+                </section>
+
+                <section class="department-panel">
+                    <h2 class="panel-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Nearest Emergency Services
+                    </h2>
+                    
+                    <div class="department-list" id="departmentList">
+                        <!-- Department list will be populated here -->
+                    </div>
+
+                    <div class="emergency-notice">
+                        <i class="fas fa-info-circle"></i>
+                        <span>These are the closest emergency services based on your current location.</span>
+                    </div>
+                </section>
+            </div>
+
+            <footer>
+                <p>Emergency Alert System &copy; 2023 | Use only in real emergencies</p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Global variables
+        let userLocation = null;
+        let locationWatchId = null;
+        let userMap = null;
+        let userMarker = null;
+        let nearbyServiceMarkers = [];
+        let liveLocationSyncTimer = null;
+        let nearestDepartments = {
+            police: null,
+            fire: null,
+            hospital: null
+        };
+        // DOM elements
+const coordinatesEl = document.getElementById("coordinates");
+const addressEl = document.getElementById("address");
+const accuracyEl = document.getElementById("accuracy");
+const lastUpdateEl = document.getElementById("lastUpdate");
+const departmentList = document.getElementById("departmentList");
+const statusMessage = document.getElementById("statusMessage");
+const liveMapEl = document.getElementById("liveMap");
+const mapPlaceholderEl = document.getElementById("mapPlaceholder");
+
+        document.addEventListener("DOMContentLoaded", function() {
+
+            // Get required elements safely
+    const logoutBtn = document.getElementById("logoutBtn");
+    const allDepartmentsBtn = document.getElementById("allDepartmentsBtn");
+    const policeBtn = document.getElementById("policeBtn");
+    const fireBtn = document.getElementById("fireBtn");
+    const hospitalBtn = document.getElementById("hospitalBtn");
+
+    // Show app immediately
+    document.getElementById("appContainer").style.display = "block";
+    initializeLiveMap();
+
+    // Start location tracking
+    startLocationTracking();
+
+    // Safe event listeners
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", function(){
+           window.location.href = "/user-logout";
+        });
+    }
+
+   if (allDepartmentsBtn)
+    allDepartmentsBtn.addEventListener("click", () => openAlertOptions("all"));
+
+if (policeBtn)
+    policeBtn.addEventListener("click", () => openAlertOptions("police"));
+
+if (fireBtn)
+    fireBtn.addEventListener("click", () => openAlertOptions("fire"));
+
+if (hospitalBtn)
+    hospitalBtn.addEventListener("click", () => openAlertOptions("hospital"));
+
+});
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            // In a real app, you would validate credentials with a server
+            // For this demo, we'll accept any non-empty credentials
+            if (username && password) {
+                if (rememberMe) {
+                    localStorage.setItem('emergencySystemLoggedIn', 'true');
+                }
+                
+                showApp();
+                showStatus('Login successful! Location tracking activated.', 'success');
+            } else {
+                alert('Please enter both username and password');
+            }
+        }
+
+        // Handle registration
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const emergencyContact = document.getElementById('regEmergencyContact').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+            
+            // Basic validation
+            if (!username || !email || !phone || !password || !confirmPassword) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            
+            if (!agreeTerms) {
+                alert('You must agree to the Terms of Service and Privacy Policy');
+                return;
+            }
+            
+            // In a real app, you would send this data to a server
+            // For this demo, we'll just log it and proceed to login
+            console.log('Registration data:', {
+                username,
+                email,
+                phone,
+                emergencyContact,
+                password: '***' // Never log actual passwords
+            });
+            
+            // Show success message and redirect to login
+            alert('Registration successful! You can now login with your credentials.');
+            showLoginPage();
+        }
+
+        // Update password strength indicator
+        function updatePasswordStrength() {
+            const password = regPassword.value;
+            let strength = 0;
+            let strengthClass = '';
+            
+            if (password.length >= 8) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+            
+            passwordStrengthBar.style.width = strength + '%';
+            
+            if (strength < 50) {
+                strengthClass = 'strength-weak';
+            } else if (strength < 75) {
+                strengthClass = 'strength-medium';
+            } else {
+                strengthClass = 'strength-strong';
+            }
+            passwordStrengthBar.className = 'password-strength-bar ' + strengthClass;
+        }      
+        // Show registration page
+        function showApp() {
+    document.getElementById("appContainer").style.display = "block";
+    startLocationTracking();
+}
+        // Handle logout
+        function handleLogout() {
+            localStorage.removeItem('emergencySystemLoggedIn');
+            showLoginPage();
+        }  
+        // Start tracking user location
+        function startLocationTracking() {
+            if (navigator.geolocation) {
+                // Get initial position with high accuracy
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        updateLocation(position);
+                        showStatus('Location tracking activated!', 'success');
+                    },
+                    error => handleLocationError(error),
+                    { 
+                        enableHighAccuracy: true, 
+                        timeout: 15000, 
+                        maximumAge: 0 
+                    }
+                );
+                // Watch for position changes with continuous updates
+                locationWatchId = navigator.geolocation.watchPosition(
+                    position => updateLocation(position),
+                    error => handleLocationError(error),
+                    { 
+                        enableHighAccuracy: true, 
+                        timeout: 10000, 
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                showStatus('Geolocation is not supported by this browser.', 'error');
+            }
+        }
+        // Update location information with real coordinates
+        function updateLocation(position) {
+            userLocation = {
+                lat: position.coords.latitude,      // ACTUAL latitude
+                lng: position.coords.longitude,     // ACTUAL longitude
+                accuracy: position.coords.accuracy,
+                altitude: position.coords.altitude,
+                heading: position.coords.heading,
+                speed: position.coords.speed
+            };
+            
+            // Update UI with ACTUAL location data
+            coordinatesEl.textContent = `${userLocation.lat.toFixed(6)}, ${userLocation.lng.toFixed(6)}`;
+            accuracyEl.textContent = `${userLocation.accuracy.toFixed(1)} meters`;
+            lastUpdateEl.textContent = new Date().toLocaleTimeString();
+            updateLiveMap(userLocation.lat, userLocation.lng);
+            
+            // Get address from ACTUAL coordinates
+            getAddressFromCoords(userLocation.lat, userLocation.lng);
+            
+            // Find nearest departments based on ACTUAL location
+            fetchNearestServicesFromDB();
+            syncLiveLocation();
+;            
+            console.log('📍 Location Updated:', {
+                lat: userLocation.lat,
+                lng: userLocation.lng,
+                accuracy: userLocation.accuracy
+            });
+        }
+        // Handle location errors
+        function handleLocationError(error) {
+            console.error("Error getting location:", error);
+            let message = "Unable to retrieve location. ";
+            
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    message += "Location access was denied.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message += "Location information is unavailable.";
+                    break;
+                case error.TIMEOUT:
+                    message += "Location request timed out.";
+                    break;
+                default:
+                    message += "An unknown error occurred.";
+                    break;
+            }
+
+            showStatus(message, 'error');
+            coordinatesEl.textContent = "Location unavailable";
+            addressEl.textContent = "Location unavailable";
+
+            if (mapPlaceholderEl) {
+                mapPlaceholderEl.style.display = "flex";
+            }
+        }
+        function initializeLiveMap() {
+            if (!liveMapEl || typeof L === "undefined") {
+                return;
+            }
+
+            userMap = L.map(liveMapEl, {
+                zoomControl: true,
+                attributionControl: true
+            }).setView([20.5937, 78.9629], 5);
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(userMap);
+
+            setTimeout(() => userMap.invalidateSize(), 0);
+        }
+
+        function createMapIcon(type) {
+            return L.divIcon({
+                className: "",
+                html: `<div class="map-marker ${type}"></div>`,
+                iconSize: [18, 18],
+                iconAnchor: [9, 9],
+                popupAnchor: [0, -8]
+            });
+        }
+
+        function updateLiveMap(lat, lng) {
+            if (!userMap || typeof L === "undefined") {
+                return;
+            }
+
+            const currentLatLng = [lat, lng];
+            if (!userMarker) {
+                userMarker = L.marker(currentLatLng, { icon: createMapIcon("user") })
+                    .addTo(userMap)
+                    .bindPopup("Your live location");
+            } else {
+                userMarker.setLatLng(currentLatLng);
+            }
+
+            userMap.setView(currentLatLng, 15);
+
+            if (mapPlaceholderEl) {
+                mapPlaceholderEl.style.display = "none";
+            }
+        }
+ function getAddressFromCoords(lat, lng) {
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+        .then(res => res.json())
+        .then(data => {
+            addressEl.textContent = data.display_name || "Address not found";
+        })
+        .catch(() => {
+            addressEl.textContent = "Unable to fetch address";
+        });
+}
+        // Calculate distance between two coordinates using Haversine formula
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c; // Distance in km
+        }
+        // Find nearest departments for each type
+        function fetchNearestServicesFromDB() {
+fetch(`/nearby-services?lat=${userLocation.lat}&lng=${userLocation.lng}`)
+        .then(res => res.json())
+        .then(data => updateDepartmentListFromDB(data))
+        .catch(err => console.error(err));
+}
+        // Update the department list display
+        function updateDepartmentListFromDB(services) {
+    departmentList.innerHTML = '';
+    renderNearbyServicesOnMap(services);
+
+    services.forEach(service => {
+        const iconMap = {
+            police: 'fas fa-shield-alt police-icon',
+            fire: 'fas fa-fire-extinguisher fire-icon',
+            hospital: 'fas fa-ambulance hospital-icon'
+        };
+
+        const item = document.createElement('div');
+        item.className = 'department-item';
+
+        item.innerHTML = `
+            <div class="department-info">
+                <div class="department-icon ${iconMap[service.service_type].split(' ')[1]}">
+                    <i class="${iconMap[service.service_type].split(' ')[0]}"></i>
+                </div>
+                <div class="department-details">
+                    <div class="department-name">${service.service_name}</div>
+                    <div class="department-address">${service.address} | ${service.phone_number}</div>
+                </div>
+            </div>
+            <div class="department-distance">
+                <div class="distance-value">${parseFloat(service.distance).toFixed(2)} km</div>
+                <div class="distance-label">Distance</div>
+            </div>
+        `;
+
+        departmentList.appendChild(item);
+    });
+}
+
+        function renderNearbyServicesOnMap(services) {
+            if (!userMap || typeof L === "undefined") {
+                return;
+            }
+
+            nearbyServiceMarkers.forEach(marker => userMap.removeLayer(marker));
+            nearbyServiceMarkers = [];
+
+            services.forEach(service => {
+                if (service.latitude == null || service.longitude == null) {
+                    return;
+                }
+
+                const serviceType = String(service.service_type || "").toLowerCase();
+                const marker = L.marker(
+                    [parseFloat(service.latitude), parseFloat(service.longitude)],
+                    { icon: createMapIcon(serviceType) }
+                ).addTo(userMap);
+
+                marker.bindPopup(
+                    `<strong>${service.service_name}</strong><br>${service.service_type}<br>${parseFloat(service.distance).toFixed(2)} km away`
+                );
+
+                nearbyServiceMarkers.push(marker);
+            });
+        }
+
+        // Send alert to departments with ACTUAL current location
+       function sendAlert(departmentType) {
+
+    if (!userLocation) {
+        showStatus('Please wait while we retrieve your location...', 'warning');
+        return;
+    }
+
+    fetch("/send-alert", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            type: departmentType,
+            address: addressEl.textContent,
+            coordinates: userLocation.lat.toFixed(6) + ", " + userLocation.lng.toFixed(6)
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success"){
+            showStatus("Alert sent successfully!", "success");
+            startLiveLocationSync();
+        } else {
+            showStatus("Failed to send alert!", "error");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showStatus("Server error!", "error");
+    });
+}
+
+        function syncLiveLocation() {
+            if (!userLocation) {
+                return;
+            }
+
+            fetch("/update-live-location", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    address: addressEl.textContent,
+                    coordinates: userLocation.lat.toFixed(6) + ", " + userLocation.lng.toFixed(6)
+                })
+            }).catch(err => console.error("Live location sync failed:", err));
+        }
+
+        function startLiveLocationSync() {
+            if (liveLocationSyncTimer) {
+                return;
+            }
+
+            liveLocationSyncTimer = setInterval(() => {
+                checkUserStatus();
+                syncLiveLocation();
+            }, 5000);
+        }
+
+        function stopLiveLocationSync() {
+            if (!liveLocationSyncTimer) {
+                return;
+            }
+
+            clearInterval(liveLocationSyncTimer);
+            liveLocationSyncTimer = null;
+        }
+              
+        // Show status message
+        function showStatus(message, type) {
+            if (type === 'error') {
+                statusMessage.style.display = 'none';
+                showPopup(message, 'error');
+                return;
+            }
+
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message';
+            statusMessage.classList.add(`status-${type}`);
+            statusMessage.style.display = 'block';
+            
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+        let lastStatus = null;
+
+function checkUserStatus() {
+
+    fetch("/get-user-alert-status")
+    .then(res => res.json())
+    .then(data => {
+
+        if (!data || !data.Status) return;
+
+        const currentStatus = data.Status;
+
+        if (lastStatus && currentStatus !== lastStatus) {
+
+            if (currentStatus === "accepted") {
+                showPopup("🚑 Help is on the way!");
+                document.getElementById("userStatus").style.color = "green";
+            }
+
+            if (currentStatus === "completed") {
+                showPopup("✅ Emergency Resolved!");
+                document.getElementById("userStatus").style.color = "blue";
+            }
+        }
+
+        lastStatus = currentStatus;
+        document.getElementById("userStatus").innerText =
+            currentStatus.toUpperCase();
+
+        if (currentStatus === "completed") {
+            stopLiveLocationSync();
+        } else {
+            startLiveLocationSync();
+        }
+    });
+}
+function showPopup(message, variant = "success") {
+
+    let popupStack = document.getElementById("popupStack");
+    if (!popupStack) {
+        popupStack = document.createElement("div");
+        popupStack.id = "popupStack";
+        popupStack.className = "popup-stack";
+        document.body.appendChild(popupStack);
+    }
+
+    const popup = document.createElement("div");
+    const isError = variant === "error";
+    const iconClass = isError ? "fa-triangle-exclamation" : "fa-circle-check";
+    const label = isError ? "Error" : "Update";
+
+    popup.className = "app-popup";
+    popup.setAttribute("role", "alert");
+    popup.innerHTML = `
+        <div class="app-popup__icon">
+            <i class="fas ${iconClass}"></i>
+        </div>
+        <div class="app-popup__content">
+            <p class="app-popup__label">${label}</p>
+            <p class="app-popup__message"></p>
+        </div>
+        <button class="app-popup__close" type="button" aria-label="Close popup">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+
+    if (!isError) {
+        popup.style.background = "linear-gradient(145deg, rgba(17, 94, 89, 0.96), rgba(26, 188, 156, 0.92)), rgba(255, 255, 255, 0.08)";
+        popup.style.boxShadow = "0 20px 50px rgba(9, 62, 58, 0.34)";
+    }
+
+    popup.querySelector(".app-popup__message").textContent = message;
+    popup.querySelector(".app-popup__close").addEventListener("click", () => popup.remove());
+
+    popupStack.appendChild(popup);
+    setTimeout(() => popup.remove(), 5000);
+}
+setInterval(checkUserStatus, 3000);
+
+
+let selectedDepartment="";
+const emergencyOptions={
+  police:["Theft","Assault","Missing Person","Road Rage","Suspicious Activity","Other"],
+  fire:["Building Fire","Vehicle Fire","Gas Leak","Electrical Fire","Industrial Fire","Other"],
+  hospital:["Heart Attack","Road Accident","Serious Injury","Pregnancy Emergency","Unconscious Person","Other"],
+  all:["Major Accident","Large Fire","Building Collapse","Explosion","Natural Disaster","Unknown"]
+};
+
+function openAlertOptions(dept){
+
+  selectedDepartment=dept;
+
+  const select=document.getElementById("emergencyType");
+  select.innerHTML="";
+
+  emergencyOptions[dept].forEach(option=>{
+    const opt=document.createElement("option");
+    opt.value=option;
+    opt.textContent=option;
+    select.appendChild(opt);
+  });
+
+  document.getElementById("alertModal").style.display="flex";
+}
+
+function closeModal(){
+  document.getElementById("alertModal").style.display="none";
+}
+        function submitAlert(){
+
+    const emergencyType = document.getElementById("emergencyType").value;
+    const priority = document.getElementById("priority").value;
+    const description = document.getElementById("description").value;
+
+    fetch("/send-alert", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            type:selectedDepartment,
+            emergency_type:emergencyType,
+            priority:priority,
+            description:description,
+            address: addressEl.textContent,
+            coordinates: userLocation.lat.toFixed(6) + ", " + userLocation.lng.toFixed(6)
+        })
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        if(data.status==="success"){
+            showStatus("Alert sent successfully!", "success");
+            closeModal();
+        }else{
+            showStatus("Failed to send alert!", "error");
+        }
+    });
+}
+    </script>
+    <div id="alertModal" class="modal">
+
+  <div class="modal-box">
+
+    <h3>Emergency Details</h3>
+
+    <label>Emergency Type</label>
+    <select id="emergencyType"></select>
+
+    <label>Priority</label>
+    <select id="priority">
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+    </select>
+
+    <label>Description</label>
+    <textarea id="description"></textarea>
+
+    <div class="modal-actions">
+      <button class="modal-action-btn primary" onclick="submitAlert()">Send Alert</button>
+      <button class="modal-action-btn secondary" onclick="closeModal()">Cancel</button>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

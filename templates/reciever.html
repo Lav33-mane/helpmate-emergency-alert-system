@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Emergency Alert System - Responder Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: linear-gradient(135deg,#1a2a3a,#2c3e50);
+    color: #ecf0f1;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+}
+
+header {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    margin: 0;
+    color: #f39c12;
+}
+
+.dashboard {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* PANELS */
+.alerts-panel,
+.map-panel {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 20px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+/* ALERT ITEM */
+.alert-item {
+    background: rgba(0,0,0,0.3);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.alert-item:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+.alert-item.selected {
+    box-shadow: 0 0 0 2px #f39c12;
+}
+
+/* DEPARTMENT COLORS */
+.alert-item.police { border-left: 5px solid #3498db; }
+.alert-item.fire { border-left: 5px solid #e74c3c; }
+.alert-item.hospital { border-left: 5px solid #2ecc71; }
+
+/* ALERT HEADER */
+.alert-type {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.alert-type i {
+    font-size: 18px;
+}
+
+/* STATUS */
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.pending { background:#e67e22; }
+.accepted { background:#2ecc71; }
+.completed { background:#3498db; }
+
+/* DETAILS */
+.alert-details {
+    display: none;
+    margin-top: 20px;
+}
+
+.alert-details.active {
+    display: block;
+}
+
+.map-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.map-canvas {
+    width: 100%;
+    height: 320px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 14px;
+}
+
+.leaflet-container {
+    background: linear-gradient(135deg,#34495e,#2c3e50);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+    background: #1f2f3f;
+    color: #ecf0f1;
+}
+
+.map-marker {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+
+.map-marker.user { background: #f39c12; }
+.map-marker.police { background: #3498db; }
+.map-marker.fire { background: #e74c3c; }
+.map-marker.hospital { background: #2ecc71; }
+
+/* BUTTONS */
+button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.accept-btn { background:#2ecc71; color:white; }
+.complete-btn { background:#3498db; color:white; }
+.logout-btn { background:#c0392b; color:white; }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1><i class="fas fa-bell"></i> Emergency Alert System</h1>
+    <button class="logout-btn">Logout</button>
+</header>
+
+<div class="dashboard">
+
+<!-- ALERT LIST -->
+<div class="alerts-panel">
+    <h2>All Emergencies</h2>
+    <div id="alertList"></div>
+</div>
+
+<!-- DETAILS PANEL -->
+<div class="map-panel">
+    <h2>Alert Location & Details</h2>
+
+    <div class="map-box" id="mapBox">
+        <div id="mapSummary">Select an alert to view details</div>
+        <div id="alertMap" class="map-canvas"></div>
+    </div>
+
+    <div class="alert-details" id="alertDetails">
+        <p><b>Name:</b> <span id="dName"></span></p>
+<p><b>Phone:</b> <span id="dPhone"></span></p>
+<p><b>Email:</b> <span id="dEmail"></span></p>
+        <p><b>Type:</b> <span id="dType"></span></p>
+        <p><b>Emergency:</b> <span id="dEmergency"></span></p>
+        <p><b>Location:</b> <span id="dAddress"></span></p>
+        <p><b>Coordinates:</b> <span id="dCoords"></span></p>
+        <p><b>Priority:</b> <span id="dPriority"></span></p>
+        <p><b>Reported At:</b> <span id="dTime"></span></p>
+        <p><b>Status:</b> <span id="dStatus"></span></p>
+        <p><b>Details:</b> <span id="dDesc"></span></p>
+        
+
+        <button class="accept-btn" id="acceptBtn">Accept</button>
+        <button class="complete-btn" id="completeBtn">Complete</button>
+    </div>
+</div>
+
+</div>
+</div>
+<audio id="alertSound" src="/static/alert.mp3" preload="auto"></audio>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+fetch("/get-role")
+.then(res => res.json())
+.then(data => {
+    if(data.role){
+        document.querySelector("header h1").innerHTML =
+        `<i class="fas fa-bell"></i> ${data.role.toUpperCase()} DASHBOARD`;
+    }
+});
+let alerts = [];
+let selectedAlert = null;
+let responderMap = null;
+let alertMarker = null;
+
+const icons = {
+    police: "fa-shield-alt",
+    fire: "fa-fire-extinguisher",
+    hospital: "fa-ambulance"
+};
+
+let lastAlertId = null;
+
+function initializeResponderMap() {
+    if (typeof L === "undefined") {
+        return;
+    }
+
+    responderMap = L.map("alertMap").setView([20.5937, 78.9629], 5);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(responderMap);
+
+    setTimeout(() => responderMap.invalidateSize(), 0);
+}
+
+function createMapIcon(type) {
+    return L.divIcon({
+        className: "",
+        html: `<div class="map-marker ${type}"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+        popupAnchor: [0, -8]
+    });
+}
+
+function parseCoordinates(value) {
+    if (!value || typeof value !== "string") {
+        return null;
+    }
+
+    const parts = value.split(",").map(item => parseFloat(item.trim()));
+    if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
+        return null;
+    }
+
+    return { lat: parts[0], lng: parts[1] };
+}
+
+function loadAlerts() {
+    fetch("/get-alerts")
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.length > 0) {
+            const newestId = data[0].Alert_ID;
+
+            if (lastAlertId !== null && newestId !== lastAlertId) {
+                document.getElementById("alertSound").play();
+            }
+
+            lastAlertId = newestId;
+        }
+
+      alerts = data.map(a => ({
+    id: a.Alert_ID,
+    type: a.Alert_Type,
+    emergency_type: a.Emergency_Type,
+    address: a.Address,
+    coordinates: a.Coordinates,
+    description: a.Description || "Emergency reported",
+    priority: a.Priority || "High",
+    status: a.Status,
+    created_at: a.Created_At,
+    user_name: a.user_name,
+    user_phone: a.user_phone,
+    user_email: a.user_email
+}));
+        renderAlerts();
+
+        if (selectedAlert) {
+    const refreshedAlert = alerts.find(alert => alert.id === selectedAlert.id);
+
+    if (refreshedAlert) {
+
+        // Only update status
+        document.getElementById("dStatus").textContent =
+            refreshedAlert.status.toUpperCase();
+
+        // Do NOT overwrite selectedAlert
+    }
+}
+    })
+    .catch(err => console.error(err));
+}
+function renderAlerts() {
+    const list = document.getElementById("alertList");
+    list.innerHTML = "";
+
+    if (alerts.length === 0) {
+        list.innerHTML = "<p>No alerts found</p>";
+        return;
+    }
+
+    alerts.forEach(alert => {
+
+        /* SAFE DEFAULTS */
+        const safe = {
+            id: alert.id,
+            type: (alert.type || "police").toLowerCase(),
+             emergency_type: alert.emergency_type || "General",
+            address: alert.address || "Location not available",
+            coordinates: alert.coordinates || "N/A",
+            description: alert.description || "No details provided",
+            priority: alert.priority || "High",
+            status: alert.status || "pending",
+            created_at: alert.created_at || new Date().toISOString(),
+             user_name: alert.user_name,
+    user_phone: alert.user_phone,
+    user_email: alert.user_email
+        };
+
+        const div = document.createElement("div");
+        div.className = `alert-item ${safe.type}`;
+
+        div.innerHTML = `
+            <div class="alert-type">
+                <i class="fas ${icons[safe.type] || 'fa-bell'}"></i>
+                ${safe.type.toUpperCase()} EMERGENCY
+            </div>
+            <div>${safe.address}</div>
+            <div style="font-size:13px;opacity:0.8">${safe.coordinates}</div>
+            <span class="status ${safe.status}">${safe.status.toUpperCase()}</span>
+        `;
+
+        div.onclick = () => selectAlert(safe, div);
+        list.appendChild(div);
+    });
+}
+
+function selectAlert(alert, element) {
+    document.querySelectorAll(".alert-item").forEach(a => a.classList.remove("selected"));
+    element.classList.add("selected");
+
+    selectedAlert = alert;
+    renderSelectedAlert(alert);
+}
+
+function renderSelectedAlert(alert) {
+    document.getElementById("dName").textContent = alert.user_name || "N/A";
+document.getElementById("dPhone").textContent = alert.user_phone || "N/A";
+document.getElementById("dEmail").textContent = alert.user_email || "N/A";
+    document.getElementById("dType").textContent = alert.type.toUpperCase();
+    document.getElementById("dEmergency").textContent = alert.emergency_type || "General";
+    document.getElementById("dAddress").textContent = alert.address;
+    document.getElementById("dCoords").textContent = alert.coordinates;
+    document.getElementById("dPriority").textContent = alert.priority;
+    document.getElementById("dStatus").textContent = alert.status.toUpperCase();
+    document.getElementById("dDesc").textContent = alert.description;
+    document.getElementById("dTime").textContent = new Date(alert.created_at).toUTCString();
+   
+    document.getElementById("mapSummary").innerHTML = `
+        <h3>${alert.type.toUpperCase()} EMERGENCY</h3>
+        <p>${alert.address}</p>
+        <p>${alert.coordinates}</p>
+    `;
+
+    renderAlertMap(alert);
+
+    document.getElementById("alertDetails").classList.add("active");
+}
+
+function renderAlertMap(alert) {
+    if (!responderMap || typeof L === "undefined") {
+        return;
+    }
+
+    const coords = parseCoordinates(alert.coordinates);
+
+    if (!coords) {
+        return;
+    }
+
+    const currentLatLng = [coords.lat, coords.lng];
+
+    if (!alertMarker) {
+        alertMarker = L.marker(currentLatLng, { icon: createMapIcon("user") }).addTo(responderMap);
+    } else {
+        alertMarker.setLatLng(currentLatLng);
+    }
+
+    alertMarker.bindPopup(`${alert.type.toUpperCase()} emergency`).openPopup();
+    responderMap.setView(currentLatLng, 15);
+}
+
+document.getElementById("acceptBtn").onclick = () => {
+    if (!selectedAlert) return;
+    updateStatus("accepted");
+};
+
+document.getElementById("completeBtn").onclick = () => {
+    if (!selectedAlert) return;
+    updateStatus("completed");
+};
+
+function updateStatus(newStatus) {
+
+    console.log("Selected Alert Object:", selectedAlert);
+    console.log("Alert ID being sent:", selectedAlert?.id);
+    console.log("New Status:", newStatus);
+
+    fetch("/update-alert-status", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            id: selectedAlert.id,
+            status: newStatus
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("Server Response:", data);
+
+        if(data.status === "success"){
+            showPopup("Emergency Updated ✅", "#2ecc71");;
+            loadAlerts();
+        } else {
+            alert("Failed to update");
+        }
+    })
+    .catch(err => {
+        console.error("Fetch Error:", err);
+        alert("Server error");
+    });
+}
+
+initializeResponderMap();
+loadAlerts();
+setInterval(loadAlerts, 3000);
+document.body.addEventListener("click", function() {
+    const sound = document.getElementById("alertSound");
+    sound.play().then(() => sound.pause()).catch(() => {});
+}, { once: true });
+document.querySelector(".logout-btn").addEventListener("click", function(){
+    window.location.href = "/admin-logout";
+});
+
+
+function parseAlertTimestamp(value) {
+    if (!value) {
+        return null;
+    }
+
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? null : value;
+    }
+
+    const rawValue = String(value).trim();
+    const directParse = new Date(rawValue);
+
+    if (!Number.isNaN(directParse.getTime())) {
+        return directParse;
+    }
+
+    const normalizedValue = rawValue.replace(" ", "T");
+    const normalizedParse = new Date(normalizedValue);
+
+    if (!Number.isNaN(normalizedParse.getTime())) {
+        return normalizedParse;
+    }
+
+    const sqlMatch = rawValue.match(
+        /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/
+    );
+
+    if (sqlMatch) {
+        const [, year, month, day, hour, minute, second] = sqlMatch;
+        return new Date(
+            Number(year),
+            Number(month) - 1,
+            Number(day),
+            Number(hour),
+            Number(minute),
+            Number(second)
+        );
+    }
+
+    return null;
+}
+
+function formatAlertTimestamp(value) {
+    const parsedDate = parseAlertTimestamp(value);
+
+    if (!parsedDate) {
+        return "N/A";
+    }
+
+    return parsedDate.toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    });
+}
+
+function formatElapsedTime(totalSeconds) {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+        return `${hours} hr ${minutes} min ${seconds} sec`;
+    }
+
+    return `${minutes} min ${seconds} sec`;
+}
+function showPopup(message, color="#2ecc71") {
+    const popup = document.createElement("div");
+    popup.style.position = "fixed";
+    popup.style.top = "20px";
+    popup.style.left = "50%";
+    popup.style.transform = "translateX(-50%)";
+    popup.style.background = color;
+    popup.style.color = "white";
+    popup.style.padding = "12px 20px";
+    popup.style.borderRadius = "10px";
+    popup.style.boxShadow = "0 10px 20px rgba(0,0,0,0.3)";
+    popup.style.fontWeight = "bold";
+    popup.style.zIndex = "9999";
+
+    popup.innerText = message;
+
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 3000);
+}
+</script>
+</body>
+</html>
